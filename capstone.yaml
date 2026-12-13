@@ -1,0 +1,36 @@
+name: flyrank-capstone-metering-billing
+run: docker compose up --build -d --wait
+seed: docker compose exec -T api python -m app.seed
+test: docker compose exec -T api python -m pytest -p no:cacheprovider -v
+base_url: http://localhost:3000
+endpoints:
+  - method: GET
+    path: /health
+  - method: POST
+    path: /generate
+    headers:
+      Authorization: Bearer demo-atlas
+      Idempotency-Key: probe-one
+    body:
+      input_tokens: 1000
+      cached_input_tokens: 400
+      output_tokens: 250
+      reasoning_tokens: 100
+  - method: GET
+    path: /usage
+    headers:
+      Authorization: Bearer demo-atlas
+  - method: POST
+    path: /checkout
+    headers:
+      Authorization: Bearer demo-atlas
+  - method: POST
+    path: /fixtures/subscription
+    headers:
+      Authorization: Bearer demo-atlas
+    body:
+      action: complete
+      session_id: "<id from POST /checkout in fixture mode>"
+  - method: POST
+    path: /webhooks/stripe
+    description: Raw Stripe event and Stripe-Signature header. Unsigned requests return 400.

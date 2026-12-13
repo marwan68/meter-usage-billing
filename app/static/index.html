@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meter • Usage overview</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/dashboard.js"></script>
+</head>
+<body>
+<header><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#285af5"/><path d="M8 23V16 M16 23V11 M24 23V7" stroke="white" stroke-width="4"/></svg>Meter</strong>
+<span id="mode">Local demo</span>
+<a href="/docs">API docs</a>
+<select id="tenant" aria-label="Demo tenant"><option value="atlas">Atlas Studio</option><option value="birch">Birch Labs</option></select></nav></header>
+<main>
+<section class="heading"><div><h1>Usage overview</h1><p id="period">Monthly billing period · UTC</p></div>
+<div class="actions"><button id="refresh" aria-label="Refresh usage" title="Refresh usage">↻</button><span id="plan">Free</span><button class="primary" id="upgrade">Upgrade to Pro</button></div></section>
+<div id="notice" role="status" hidden></div>
+<section class="metrics">
+<article><h3><b class="icon"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 15L8 9L11 12L18 5M11 5H18V12"/></svg></b>API calls</h3><h2 id="calls">—</h2><progress id="callsBar" aria-label="API calls used"></progress><p id="callsLabel"></p></article>
+<article class="tokens"><h3><b class="icon"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 1V19M1 10H19M4 4L16 16M4 16L16 4"/></svg></b>AI tokens</h3><h2 id="tokens">—</h2><progress id="tokensBar" aria-label="AI tokens used"></progress><p id="tokensLabel"></p></article>
+<article class="cost"><h3><b class="icon">$</b>Usage cost</h3><h2 id="cost">—</h2><p>Estimated · USD</p>
+<svg viewBox="0 0 120 120" aria-hidden="true"><defs><pattern id="lines" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4 0V8" stroke="#7494ff" stroke-width="3"/></pattern></defs><path d="M0 120Q20 50 55 75T120 0V120Z" fill="url(#lines)"/></svg></article>
+</section>
+<div id="alerts"></div>
+<section class="columns">
+<article><h2>Simulate usage</h2><p>Each request adds one API call.</p>
+<form id="generate">
+<div class="fields">
+<label>Input tokens<input id="input_tokens" type="number" required min="0" max="100000000" value="1000"></label>
+<label>Cached input<input id="cached_input_tokens" type="number" required min="0" max="100000000" value="400"></label>
+<label>Output tokens<input id="output_tokens" type="number" required min="0" max="100000000" value="250"></label>
+<label>Reasoning tokens<input id="reasoning_tokens" type="number" required min="0" max="100000000" value="100"></label>
+</div>
+<p>Include cached tokens in input and reasoning tokens in output.</p>
+<div class="row"><button class="primary">Send request</button><button type="button" disabled id="replay">Retry last request</button></div></form>
+</article>
+<article><h2>Recent activity</h2><p>Last five requests this month</p>
+<table><thead><tr><th>Time (UTC)</th><th>Tokens</th><th>Cost</th></tr></thead><tbody id="events"></tbody></table>
+<div id="empty"><svg viewBox="0 0 80 46" width="76" aria-hidden="true"><path d="M2 24H23L32 6L45 40L55 18L62 24H78" stroke="#8ca7ff" stroke-width="3" fill="none" stroke-linejoin="round"/></svg><b>No usage yet</b><p>Send a request to see its cost here.</p></div>
+</article></section>
+<footer><span>Meter &nbsp; / &nbsp; Billing sandbox</span><button id="payment" hidden>Simulate missed payment</button></footer>
+</main>
+<dialog id="confirm"><h2 id="title"></h2><p id="description"></p><div class="row"><button id="back">Go back</button><button id="proceed" class="primary">Confirm</button></div></dialog>
+</body></html>

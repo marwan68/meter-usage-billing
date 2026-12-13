@@ -87,3 +87,4 @@ if payments.MODE == "fixture":
         return payments.simulate(tenant, event.action, event.session_id)
 
 
+app.mount("/", StaticFiles(directory="app/static", html=True), name="dashboard")

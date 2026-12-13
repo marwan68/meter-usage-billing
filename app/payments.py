@@ -118,7 +118,7 @@ def apply_event(db, kind, obj):
     if kind == DELETED:
         status = "canceled"
     else:
-        sub = (client().subscriptions.retrieve(sub_id).to_dict_recursive()
+        sub = (client().subscriptions.retrieve(sub_id)
                if MODE == "stripe_test" else obj["fixture_subscription"])
         if sub["metadata"]["tenant"] != tenant or sub["id"] != sub_id:
             raise ValueError
