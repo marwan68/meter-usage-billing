@@ -1,11 +1,16 @@
 from contextlib import asynccontextmanager
-from typing import Annotated
+from typing import Annotated, Literal
+
+import stripe
+from fastapi.concurrency import run_in_threadpool
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from . import db, meter
+from . import db, meter, payments
 from .pricing import Generation
 
 
@@ -52,4 +57,33 @@ def generate(tenant: Tenant, action: Generation,
 
 @app.get("/usage")
 def usage(tenant: Tenant):
-    return meter.summary(tenant)
+    return {**meter.summary(tenant), "mode": payments.MODE}
+
+
+@app.exception_handler(stripe.StripeError)
+async def provider_error(request: Request, exc: stripe.StripeError):
+    return JSONResponse({"detail": "Stripe test service unavailable. Check test settings."}, 502)
+
+
+@app.post("/checkout")
+def checkout(tenant: Tenant):
+    return payments.checkout(tenant)
+
+
+@app.post("/webhooks/stripe")
+async def webhook(request: Request, stripe_signature: Annotated[str, Header()] = ""):
+    return await run_in_threadpool(payments.receive, await request.body(), stripe_signature)
+
+
+class Fixture(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["complete", "cancel", "unpaid", "resume"]
+    session_id: str = Field(default="", max_length=128)
+
+
+if payments.MODE == "fixture":
+    @app.post("/fixtures/subscription")
+    def fixture(tenant: Tenant, event: Fixture):
+        return payments.simulate(tenant, event.action, event.session_id)
+
+
