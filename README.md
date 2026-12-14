@@ -2,7 +2,16 @@
 
 Meter tracks two tenants' monthly API calls, AI tokens and estimated cost. It enforces plan limits and synchronizes subscriptions from signed Stripe events. The default dashboard simulates generation and Checkout locally. No AI account, payment account or card is needed for the local demo.
 
-## Run locally
+## Start on Windows
+
+1. Download and install [Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/) if needed. Open it once to finish setup. Use Linux containers.
+2. Right-click the project ZIP, choose **Extract All**, and open the extracted folder containing `compose.yaml`.
+3. Double-click **Start Meter.cmd**. The first run needs internet access. The launcher checks the local Docker engine, tries to open Docker Desktop if needed, starts the services, seeds both demo accounts and opens [the dashboard](http://127.0.0.1:3000/).
+4. Double-click **Stop Meter.cmd** to stop the project and keep your data. Run **Start Meter.cmd** again to resume.
+
+These launchers use the local Windows Docker engine, the Compose project name `flyrank-capstone-metering-billing` and simulated payments. If you already started a different copy on port 3000, stop that copy first. For Stripe test Checkout use the manual commands below.
+
+## Run locally from a terminal
 
 Install Docker Desktop with Compose v2.20+ or Docker Engine with the Compose plugin. Start Docker and open a terminal in the folder containing `compose.yaml`. The first build downloads images and Python packages. Keep port 3000 free.
 
